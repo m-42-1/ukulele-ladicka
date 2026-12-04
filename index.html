@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1b5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ladička">
+<title>Ukulele ladička</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hravé, detské, nula textu
+   IDEA: hlava ukulele so 4 farebnými strunami-tlačidlami
+   PICTURE: obrovské guľaté tlačidlá G C E A + ručička ladenia
+   COLOUR/TYPE: tmavofialová, 4 cukríkové farby, Baloo 2
+   LAYOUT: jeden stĺpec, palec dosiahne všetko */
+:root{color-scheme:dark;--bg:#2b1b5c;--ink:#fff8ec;--g:#ff5d8f;--c:#ffc93c;--e:#3ee0b5;--a:#4cb8ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.3 'Baloo 2',system-ui,sans-serif;overflow-x:clip;
+  background-image:radial-gradient(circle at 15% 10%,#3d2a7a 0 18%,transparent 19%),radial-gradient(circle at 90% 85%,#3a2575 0 22%,transparent 23%),radial-gradient(circle at 85% 20%,#ff5d8f22 0 6%,transparent 7%),radial-gradient(circle at 10% 80%,#3ee0b522 0 8%,transparent 9%);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:18px;padding:18px 16px 22px}
+h1{margin:0;font-size:34px;font-weight:800;line-height:1;text-align:center;letter-spacing:.5px}
+h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+h1 span:nth-child(1){color:var(--g)}h1 span:nth-child(2){animation-delay:.2s;color:var(--c)}h1 span:nth-child(3){animation-delay:.4s;color:var(--e)}h1 span:nth-child(4){animation-delay:.6s;color:var(--a)}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-4deg)}}
+</style>
+<main class="app">
+<h1><span>L</span><span>a</span><span>d</span><span>í</span>me!</h1>
+
+<style>
+.meter{background:#1d1240;border-radius:28px;padding:16px 14px 14px;box-shadow:inset 0 4px 0 #0003,0 6px 0 #160d33;text-align:center}
+.note{font-size:60px;font-weight:800;line-height:1;height:62px;transition:color .2s}
+.dial{position:relative;width:min(100%,300px);aspect-ratio:200/112;margin:10px auto 0}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.needle{transform-origin:100px 104px;transition:transform .12s linear}
+.hint{font-size:22px;font-weight:800;height:28px;margin-top:4px}
+.ok{color:#7dff9a}.lo{color:var(--c)}.hi{color:var(--g)}
+.listen{margin-top:10px;font:800 18px 'Baloo 2',system-ui;border:0;border-radius:999px;padding:10px 22px;min-height:48px;background:var(--ink);color:var(--bg);box-shadow:0 4px 0 #0005;cursor:pointer}
+.listen.on{background:#7dff9a}
+.listen:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
+</style>
+<section class="meter" id="meter">
+  <div class="note" id="note">♪</div>
+  <div class="dial">
+    <svg viewBox="0 0 200 112" aria-hidden="true">
+      <path d="M22.9 76.0 A82 82 0 0 1 87.2 23.0" fill="none" stroke="#ffc93c66" stroke-width="12" stroke-linecap="round"/>
+      <path d="M112.8 23.0 A82 82 0 0 1 177.1 76.0" fill="none" stroke="#ff5d8f66" stroke-width="12" stroke-linecap="round"/>
+      <path d="M90.0 22.6 A82 82 0 0 1 110.0 22.6" fill="none" stroke="#7dff9a" stroke-width="16" stroke-linecap="round"/>
+      <line x1="41.1" y1="70.0" x2="34.2" y2="66.0" stroke="#ffffff55" stroke-width="3" stroke-linecap="round"/><line x1="51.9" y1="55.9" x2="46.3" y2="50.3" stroke="#ffffff55" stroke-width="3" stroke-linecap="round"/><line x1="66.0" y1="45.1" x2="62.0" y2="38.2" stroke="#ffffff55" stroke-width="3" stroke-linecap="round"/><line x1="82.4" y1="38.3" x2="80.3" y2="30.6" stroke="#ffffff55" stroke-width="3" stroke-linecap="round"/><line x1="117.6" y1="38.3" x2="119.7" y2="30.6" stroke="#ffffff55" stroke-width="3" stroke-linecap="round"/><line x1="134.0" y1="45.1" x2="138.0" y2="38.2" stroke="#ffffff55" stroke-width="3" stroke-linecap="round"/><line x1="148.1" y1="55.9" x2="153.7" y2="50.3" stroke="#ffffff55" stroke-width="3" stroke-linecap="round"/><line x1="158.9" y1="70.0" x2="165.8" y2="66.0" stroke="#ffffff55" stroke-width="3" stroke-linecap="round"/>
+      <g class="needle" id="needle"><line x1="100" y1="104" x2="100" y2="36" stroke="#fff8ec" stroke-width="6" stroke-linecap="round"/></g>
+      <circle cx="100" cy="104" r="9" fill="#fff8ec"/>
+    </svg>
+  </div>
+  <div class="hint" id="hint">&nbsp;</div>
+  <button class="listen" id="listen">🎤 Počúvaj</button>
+</section>
+
+<style>
+.head{position:relative;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:center}
+.str{position:relative;border:0;border-radius:30px;min-height:130px;font:800 64px/1 'Baloo 2',system-ui;color:#2b1b5c;cursor:pointer;
+  box-shadow:0 8px 0 #0006,inset 0 -10px 0 #0002,inset 0 6px 0 #fff6;transition:transform .08s,box-shadow .08s}
+.str small{position:absolute;right:14px;bottom:10px;font-size:18px;opacity:.6}
+.str i{position:absolute;left:14px;top:10px;font-style:normal;font-size:22px;opacity:0;transition:opacity .2s}
+.str:active{transform:translateY(6px);box-shadow:0 2px 0 #0006,inset 0 -10px 0 #0002,inset 0 6px 0 #fff6}
+.str.on i{opacity:1}
+.str.on{animation:wob .5s ease-in-out infinite}
+@keyframes wob{25%{transform:rotate(-2deg) scale(1.02)}75%{transform:rotate(2deg) scale(1.02)}}
+.str:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+#G{background:var(--g)}#C{background:var(--c)}#E{background:var(--e)}#A{background:var(--a)}
+.loop{display:flex;justify-content:center}
+.tog{font:800 18px 'Baloo 2',system-ui;border:3px solid #fff8ec55;background:transparent;color:var(--ink);border-radius:999px;padding:8px 20px;min-height:48px;cursor:pointer}
+.tog.on{background:#fff8ec22;border-color:var(--ink)}
+.err{text-align:center;font-size:15px;opacity:.75;display:none}
+</style>
+<section class="head">
+  <button class="str" id="G" data-f="392.00"><i>🔊</i>G<small>4</small></button>
+  <button class="str" id="C" data-f="261.63"><i>🔊</i>C<small>4</small></button>
+  <button class="str" id="E" data-f="329.63"><i>🔊</i>E<small>4</small></button>
+  <button class="str" id="A" data-f="440.00"><i>🔊</i>A<small>4</small></button>
+</section>
+<div class="loop"><button class="tog on" id="rep">🔁 Opakovať tón</button></div>
+<p class="err" id="err">Mikrofón tu nie je povolený – laď podľa tónu 👂</p>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const strs=[...document.querySelectorAll('.str')];
+const NOTES=strs.map(b=>({n:b.id,f:+b.dataset.f}));
+const COL={G:'var(--g)',C:'var(--c)',E:'var(--e)',A:'var(--a)'};
+let ctx=null,active=null,timer=null,repeat=true;
+try{repeat=localStorage.getItem('uke-rep')!=='0'}catch(e){}
+$('rep').classList.toggle('on',repeat);
+
+function ac(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume();return ctx}
+
+function pluck(f){
+  const a=ac(),t=a.currentTime,out=a.createGain();
+  out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.5,t+.01);out.gain.exponentialRampToValueAtTime(.001,t+2.2);
+  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(f*8,t);lp.frequency.exponentialRampToValueAtTime(f*2,t+1);
+  lp.connect(out);out.connect(a.destination);
+  [[1,1],[2,.45],[3,.25],[4,.12],[5,.06]].forEach(([h,g])=>{
+    const o=a.createOscillator(),og=a.createGain();o.type='sine';o.frequency.value=f*h;
+    og.gain.setValueAtTime(g,t);og.gain.exponentialRampToValueAtTime(.001,t+2.2/h**.5);
+    o.connect(og);og.connect(lp);o.start(t);o.stop(t+2.3);
+  });
+}
+
+function stop(){clearInterval(timer);timer=null;if(active)active.classList.remove('on');active=null}
+strs.forEach(b=>b.addEventListener('click',()=>{
+  const same=active===b;stop();
+  if(same&&repeat)return;
+  pluck(+b.dataset.f);showTarget(b.id);
+  if(repeat){active=b;b.classList.add('on');timer=setInterval(()=>pluck(+b.dataset.f),1800)}
+}));
+$('rep').addEventListener('click',()=>{repeat=!repeat;$('rep').classList.toggle('on',repeat);if(!repeat)stop();try{localStorage.setItem('uke-rep',repeat?'1':'0')}catch(e){}});
+
+function showTarget(n){if(listening)return;$('note').textContent=n;$('note').style.color=COL[n];setNeedle(0);$('hint').innerHTML='&nbsp;'}
+function setNeedle(c){const d=Math.max(-50,Math.min(50,c))*1.4;/* ±50 centov = ±70° */$('needle').style.transform='rotate('+d+'deg)'}
+
+/* mikrofón */
+let silent=0,listening=false,stream=null,an=null,buf=null,raf=0,smooth=0;
+function pitch(b,sr){
+  const n=b.length;let rms=0;for(let i=0;i<n;i++)rms+=b[i]*b[i];if(Math.sqrt(rms/n)<.01)return -1;
+  const minL=Math.floor(sr/1000),maxL=Math.ceil(sr/150),c=new Float32Array(maxL+2);
+  for(let l=minL;l<=maxL+1;l++){let s=0;for(let i=0;i<n-l;i++)s+=b[i]*b[i+l];c[l]=s/(n-l)}
+  let top=0;for(let l=minL+1;l<=maxL;l++)if(c[l]>top)top=c[l];
+  if(top<=0)return -1;
+  let best=-1;for(let l=minL+1;l<=maxL;l++){if(c[l]>c[l-1]&&c[l]>=c[l+1]&&c[l]>top*.9){best=l;break}}
+  if(best<0)return -1;
+  const x1=c[best-1],x2=c[best],x3=c[best+1],q=(x1+x3-2*x2)/2,d=(x3-x1)/2;
+  return sr/(q?best-d/(2*q):best);
+}
+function loop(){
+  an.getFloatTimeDomainData(buf);const f=pitch(buf,ctx.sampleRate);
+  if(f<0){silent++;if(silent>40){$('note').textContent='♪';$('note').style.color='';$('hint').innerHTML='&nbsp;';$('hint').className='hint';smooth=0;setNeedle(0)}}
+  if(f>150&&f<1000){silent=0;
+    let t=NOTES[0],bc=1e9;for(const N of NOTES){const c=1200*Math.log2(f/N.f);if(Math.abs(c)<Math.abs(bc)){bc=c;t=N}}
+    smooth=smooth*.6+bc*.4;
+    $('note').textContent=t.n;$('note').style.color=COL[t.n];setNeedle(smooth);
+    const h=$('hint');
+    if(Math.abs(smooth)<6){h.textContent='Super! 🎉';h.className='hint ok'}
+    else if(smooth<0){h.textContent='Pritiahni ⬆️';h.className='hint lo'}
+    else{h.textContent='Povoľ ⬇️';h.className='hint hi'}
+  }
+  raf=requestAnimationFrame(loop);
+}
+$('listen').addEventListener('click',async()=>{
+  if(listening){listening=false;cancelAnimationFrame(raf);stream&&stream.getTracks().forEach(t=>t.stop());$('listen').classList.remove('on');$('listen').textContent='🎤 Počúvaj';$('hint').innerHTML='&nbsp;';$('hint').className='hint';setNeedle(0);return}
+  try{
+    stop();const a=ac();
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);src.connect(an);
+    listening=true;$('listen').classList.add('on');$('listen').textContent='⏹ Stop';loop();
+  }catch(e){$('listen').style.display='none';$('err').style.display='block'}
+});
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
