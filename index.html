@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ladička">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Ukulele ladička</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -20,11 +21,11 @@
    COLOUR/TYPE: tmavofialová, 4 cukríkové farby, Baloo 2
    LAYOUT: jeden stĺpec, palec dosiahne všetko */
 :root{color-scheme:dark;--bg:#2b1b5c;--ink:#fff8ec;--g:#ff5d8f;--c:#ffc93c;--e:#3ee0b5;--a:#4cb8ff}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.3 'Baloo 2',system-ui,sans-serif;overflow-x:clip;
   background-image:radial-gradient(circle at 15% 10%,#3d2a7a 0 18%,transparent 19%),radial-gradient(circle at 90% 85%,#3a2575 0 22%,transparent 23%),radial-gradient(circle at 85% 20%,#ff5d8f22 0 6%,transparent 7%),radial-gradient(circle at 10% 80%,#3ee0b522 0 8%,transparent 9%);
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none}
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -103,6 +104,9 @@ const COL={G:'var(--g)',C:'var(--c)',E:'var(--e)',A:'var(--a)'};
 let ctx=null,active=null,timer=null,repeat=true;
 try{repeat=localStorage.getItem('uke-rep')!=='0'}catch(e){}
 $('rep').classList.toggle('on',repeat);
+/* iOS 17+: tóny hrajú aj pri stíšenom zvonení (prepínač na boku) */
+function sess(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+sess('playback');
 
 function ac(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume();return ctx}
 
@@ -131,7 +135,7 @@ function showTarget(n){if(listening)return;$('note').textContent=n;$('note').sty
 function setNeedle(c){const d=Math.max(-50,Math.min(50,c))*1.4;/* ±50 centov = ±70° */$('needle').style.transform='rotate('+d+'deg)'}
 
 /* mikrofón */
-let silent=0,listening=false,stream=null,an=null,buf=null,raf=0,smooth=0;
+let silent=0,listening=false,starting=false,stream=null,src=null,an=null,buf=null,raf=0,smooth=0;
 function pitch(b,sr){
   const n=b.length;let rms=0;for(let i=0;i<n;i++)rms+=b[i]*b[i];if(Math.sqrt(rms/n)<.01)return -1;
   const minL=Math.floor(sr/1000),maxL=Math.ceil(sr/150),c=new Float32Array(maxL+2);
@@ -144,6 +148,7 @@ function pitch(b,sr){
   return sr/(q?best-d/(2*q):best);
 }
 function loop(){
+  if(!listening)return;
   an.getFloatTimeDomainData(buf);const f=pitch(buf,ctx.sampleRate);
   if(f<0){silent++;if(silent>40){$('note').textContent='♪';$('note').style.color='';$('hint').innerHTML='&nbsp;';$('hint').className='hint';smooth=0;setNeedle(0)}}
   if(f>150&&f<1000){silent=0;
@@ -157,15 +162,23 @@ function loop(){
   }
   raf=requestAnimationFrame(loop);
 }
+function unlisten(){
+  listening=false;cancelAnimationFrame(raf);stream&&stream.getTracks().forEach(t=>t.stop());src&&src.disconnect();stream=src=null;sess('playback');
+  $('listen').classList.remove('on');$('listen').textContent='🎤 Počúvaj';$('note').textContent='♪';$('note').style.color='';$('hint').innerHTML='&nbsp;';$('hint').className='hint';setNeedle(0);
+}
 $('listen').addEventListener('click',async()=>{
-  if(listening){listening=false;cancelAnimationFrame(raf);stream&&stream.getTracks().forEach(t=>t.stop());$('listen').classList.remove('on');$('listen').textContent='🎤 Počúvaj';$('hint').innerHTML='&nbsp;';$('hint').className='hint';setNeedle(0);return}
+  if(listening)return unlisten();
+  if(starting)return;starting=true;
   try{
-    stop();const a=ac();
+    stop();sess('play-and-record');ac();
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);src.connect(an);
-    listening=true;$('listen').classList.add('on');$('listen').textContent='⏹ Stop';loop();
-  }catch(e){$('listen').style.display='none';$('err').style.display='block'}
+    const a=ac();src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);src.connect(an);
+    listening=true;silent=0;smooth=0;$('listen').classList.add('on');$('listen').textContent='⏹ Stop';loop();
+  }catch(e){sess('playback');$('listen').style.display='none';$('err').style.display='block'}
+  starting=false;
 });
+/* appka v pozadí: vypni opakovaný tón aj mikrofón */
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(listening)unlisten()}});
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
