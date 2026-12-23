@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2b150b">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ladička">
@@ -12,100 +12,52 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <style>
-/* analógový hi-fi prístroj zo 70. rokov: orechová skrinka, lesklý smaltovaný panel, chróm, presvetlený ručičkový merač */
-:root{color-scheme:dark;--ok:#8dff6a;--g:#ff6fae;--c:#ffd23f;--e:#2fd8c3;--a:#ff9326;--d:#ff5a47;--h:#fff0cf;--font:'Unbounded',system-ui,sans-serif}
+/* minimalizmus na čisto čiernej (OLED): jeden oblúk, jeden tón, jeden rad strún; farba iba v oblúku a pri naladení
+   všetko sa vždy zmestí na jednu obrazovku: .app má výšku displeja a ukazovateľ si berie zvyšné miesto */
+:root{color-scheme:dark;--ok:#30d158;--mute:#8a8a8e;--line:#262628}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-html,body{height:100%}
-body{margin:0;color:#fff0d6;font:600 16px/1.3 var(--font);overflow-x:hidden;background:#2b150b;
-  background-image:repeating-linear-gradient(91deg,#0000 0 7px,#00000038 8px 9px,#0000 11px 23px,#ffb46a14 25px 28px,#0000 30px 37px),repeating-linear-gradient(88deg,#3a1d0e 0 41px,#2b150b 57px,#4a2512 83px,#2f170b 101px);
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-button{font-family:var(--font);cursor:pointer;border:0}
-button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+html,body{margin:0;height:100%;overflow:hidden;background:#000}
+body{color:#fff;font:500 17px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.app{position:fixed;inset:0;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;
+  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 14px)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
-/* smaltovaný panel */
-.app{position:relative;max-width:460px;margin:0 auto;min-height:calc(100% - 12px);top:6px;width:calc(100% - 14px);display:flex;flex-direction:column;gap:8px;padding:12px 12px 14px;border-radius:24px;
-  background:radial-gradient(120% 55% at 18% 0,#ffffff4d,#fff0 60%),linear-gradient(172deg,#f4632c,#d83a15 46%,#9d230d);
-  box-shadow:0 0 0 2px #e9e3d6,0 0 0 4px #6d665c,0 8px 20px #000b,inset 0 2px 1px #ffd0b0aa,inset 0 -5px 10px #4a0d0266}
+.inst{flex:none;display:flex;justify-content:center;gap:8px}
+.inst button{min-height:44px;padding:0 18px;color:var(--mute);position:relative}
+.inst button[aria-pressed=true]{color:#fff}
+.inst button[aria-pressed=true]::after{content:'';position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
 
-/* klávesy ako na magnetofóne */
-.inst{display:flex;gap:4px;padding:4px 4px 9px;border-radius:14px;background:#1c0a05;box-shadow:inset 0 4px 9px #000,0 1px 0 #ffb99488}
-.inst button{flex:1;position:relative;height:50px;border-radius:5px 5px 11px 11px;color:#2a140b;font-weight:800;font-size:16px;
-  background:linear-gradient(180deg,#fffaf0,#efe2c4 70%,#fff6df 74%,#d8c7a0);box-shadow:0 6px 0 #9a8763,0 9px 8px #000c;transition:transform .09s,box-shadow .09s}
-.inst button::before{content:'';display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:50%;background:#6b5a48;box-shadow:inset 0 1px 2px #000a}
-.inst button[aria-pressed=true]{transform:translateY(5px);background:linear-gradient(180deg,#e8962a,#ffd479 45%,#ffbc45);box-shadow:0 1px 0 #9a5c14,inset 0 5px 8px #0005,0 0 14px #ffa32e99}
-.inst button[aria-pressed=true]::before{background:radial-gradient(circle at 35% 30%,#fff,#ff5a1f 45%,#c81e00);box-shadow:0 0 9px 3px #fff3c4}
+.meter{flex:1 1 0;min-height:0;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.gauge{position:relative;width:min(100cqw,(100cqh - 46px)*1.54);aspect-ratio:200/130;container-type:inline-size;flex:none}
+.gauge svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.needle{transform-origin:100px 112px;transition:transform .12s linear}
+.dot{transform-origin:100px 20px;transition:transform .2s,fill .2s}
+.good .dot{fill:var(--ok);transform:scale(1.5)}
+.note{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:40cqw;font-weight:200;line-height:.9;color:#3a3a3c;transition:color .2s}
+.note small{font-size:.24em;font-weight:400;color:var(--mute);margin-left:.15em}
+.good .note{color:var(--ok)!important}
+.hint{flex:none;height:30px;line-height:30px;font-size:22px}
+.ok{color:var(--ok)}
 
-/* ručičkový merač */
-.meter{--gap:90deg;text-align:center}
-.vu{position:relative;width:min(100%,43vh);aspect-ratio:340/244;margin:0 auto}
-.bezel{position:absolute;left:0;right:0;top:0;height:80.33%;padding:6px;border-radius:22px;background:linear-gradient(180deg,#fff,#9c988f 30%,#ece9e2 52%,#6b675f 86%,#cbc7bd);box-shadow:0 7px 14px #0009,0 0 0 1px #3a352e}
-.dial{position:relative;width:100%;height:100%;overflow:hidden;border-radius:16px;background:radial-gradient(90% 105% at 50% 100%,#fffbe0,#ffdf87 38%,#eea542 74%,#a9551d)}
-.dial svg{position:absolute;inset:0;width:100%;height:100%}
-.tint{position:absolute;inset:0;opacity:0;mix-blend-mode:multiply;transition:opacity .2s,background-color .2s}
-.good .tint{background:#4be85a;opacity:.9}
-.meter:has(.hint.lo) .tint{background:#ffa62b;opacity:.5}
-.meter:has(.hint.hi) .tint{background:#ff5236;opacity:.55}
-.needle{position:absolute;left:calc(50% - 4.5px);bottom:-5.1%;width:9px;height:90.8%;transform-origin:50% 100%;will-change:transform;border-radius:4px 4px 0 0;
-  background:linear-gradient(180deg,#d5200c 0 24%,#1d0f08 24%);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%)}
-.glass{position:absolute;inset:0;border-radius:16px;pointer-events:none;box-shadow:inset 0 7px 14px #3b160199,inset 0 -3px 8px #0005;
-  background:linear-gradient(164deg,#ffffffa6,#ffffff30 26%,#fff0 26.5% 78%,#ffffff2e),radial-gradient(70% 40% at 50% 0,#fff8,#fff0)}
-/* magické oko s názvom tónu */
-.eye{position:absolute;left:33.5%;width:33%;aspect-ratio:1;top:53.3%;border-radius:50%;container-type:inline-size;box-shadow:0 0 0 4px #e8e4db,0 0 0 6px #57524a,0 9px 16px 4px #0009;background:#0a1a0c;transition:box-shadow .2s}
-.eye::before{content:'';position:absolute;inset:3%;border-radius:50%;background:conic-gradient(from calc(var(--gap)/2),#d6ff9a,#4fe04a 25%,#c4ff86 50%,#4fe04a 75%,#d6ff9a calc(360deg - var(--gap)),#0f3514 0)}
-.eye::after{content:'';position:absolute;inset:13%;border-radius:50%;background:radial-gradient(circle at 38% 22%,#6b4a35,#1f0e08 42%,#0c0402);box-shadow:inset 0 3px 9px #000,0 0 6px #000}
-.meter:not(:has(.lo,.hi,.ok)) .eye::before{opacity:.3}
-.good .eye{box-shadow:0 0 0 4px #e8ffd9,0 0 0 6px #3d7a2c,0 0 34px 14px #7dff5ad9}
-.note{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:44cqw;line-height:1;color:#ffcf6b;text-shadow:0 0 14px currentColor}
-.note small{font-size:.42em;align-self:flex-end;margin-bottom:28cqw;margin-left:.06em}
-/* kontrolky: ▲ pritiahni, ▼ povoľ */
-.lamp{position:absolute;bottom:2%;width:19%;height:15.5%;border-radius:12px;background:#24100a;box-shadow:inset 0 3px 7px #000,0 0 0 3px #e2ded4,0 0 0 4px #57524a;transition:box-shadow .15s,background-color .15s}
-.lamp::after{content:'';position:absolute;inset:17% 29%;background:#7d4430;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.lamp.l{left:3%}.lamp.r{right:3%}
-.lamp.r::after{clip-path:polygon(0 0,100% 0,50% 100%)}
-.meter:has(.hint.lo) .lamp.l{background:#ffc329;box-shadow:0 0 0 3px #fff3c8,0 0 24px 9px #ffc329cc}
-.meter:has(.hint.hi) .lamp.r{background:#ff3d26;box-shadow:0 0 0 3px #ffd3c8,0 0 24px 9px #ff3d26cc}
-.good .lamp{background:#8dff6a;box-shadow:0 0 0 3px #eaffdf,0 0 24px 9px #7dff5acc}
-.meter:has(.lo) .lamp.l::after,.meter:has(.hi) .lamp.r::after,.good .lamp::after{background:#1d0d05}
-.hint{width:100%;max-width:330px;height:38px;line-height:36px;margin:9px auto 0;border-radius:11px;font-weight:800;font-size:21px;white-space:nowrap;background:linear-gradient(#0d0402,#2a120a);box-shadow:inset 0 3px 8px #000,0 1px 0 #ffb99488;text-shadow:0 0 10px currentColor}
-.ok{color:var(--ok)}.lo{color:var(--c)}.hi{color:#ff8266}
+.err{flex:none;margin:0;display:none;text-align:center;font-size:15px;color:var(--mute)}
+.head{flex:none;display:flex;justify-content:space-evenly;gap:4px;padding:8px 0}
+.str{flex:1;max-width:62px;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line);font-size:22px;transition:background .15s,color .15s,box-shadow .15s}
+.str small{font-size:.55em;color:var(--mute);margin-left:1px}
+.str.done{color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.str.hear{box-shadow:inset 0 0 0 2px #fff}
+.str.on{background:#fff;color:#000}
+.str:active{background:#2c2c2e}
 
-/* hlava nástroja */
-.stage{flex:1 1 0;min-height:228px;position:relative;container-type:size}
-.head{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(100cqw,112.5cqh);aspect-ratio:360/320;container-type:inline-size}
-.head>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.str{position:absolute;transform:translate(-50%,-50%);width:var(--w);aspect-ratio:1;padding:0;border-radius:50%;background:none;color:#22100a;font-size:10.5cqw;z-index:0;transition:scale .08s,box-shadow .15s;
-  box-shadow:0 6px 0 -1px #55504a,0 11px 12px #000a}
-/* ryhovaný chrómový kolík: točí sa len obruba */
-.str::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:50%;
-  background:conic-gradient(#fff0,#fffc 12%,#0000 25%,#0006 37%,#0000 50%,#fffc 62%,#0000 75%,#0006 87%,#fff0),repeating-conic-gradient(#f4f2ec 0 4deg,#77726a 6deg 9deg,#f4f2ec 11.25deg)}
-.cap{position:absolute;inset:12%;display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:800;line-height:1;text-shadow:0 1px 0 #fff8;
-  background:radial-gradient(circle at 36% 24%,#ffffffd9,#fff0 38%),radial-gradient(circle,#fff0 52%,#0006),var(--k);box-shadow:0 0 0 2px #3b352d,inset 0 -3px 6px #0005}
-.cap small{font-size:.48em;margin-left:.04em;align-self:center;translate:0 .35em}
-.str:active{scale:.93}
-.str.on,.str.hear{box-shadow:0 0 0 4px #fff6da,0 0 24px 10px var(--k)}
-.str.on::before,.str.hear::before{animation:spin 2.4s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.str.done::after{content:'✓';position:absolute;right:-8%;top:-8%;width:8.4cqw;height:8.4cqw;text-align:center;border-radius:50%;background:var(--ok);color:#0c2a06;font:800 4.8cqw/8.4cqw system-ui;text-shadow:none;box-shadow:0 0 0 2px #0c2a06,0 0 10px 3px #7dff5a}
-.wire.on{animation:buzz .09s linear infinite alternate}
-@keyframes buzz{from{transform:translateX(-1.6px)}to{transform:translateX(1.6px)}}
-
-/* tlačidlá dole */
-.err{text-align:center;font-size:13px;margin:0;display:none}
-.bar{display:flex;gap:12px;padding-bottom:6px}
-.bar button{display:flex;align-items:center;justify-content:center;gap:9px;height:58px;border-radius:15px;font-weight:800;transition:transform .08s,box-shadow .08s,background-color .2s}
-.bar svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.listen{flex:1.55;font-size:18px;color:#2a140b;background:linear-gradient(180deg,#fffdf6,#eaddbd);box-shadow:0 0 0 3px #2a0f07,0 7px 0 3px #8d7a55,0 7px 0 5px #2a0f07,inset 0 1px 0 #fff}
-.listen.on{background:linear-gradient(180deg,#d9ffc4,#7ee95a)}
-.tog{flex:1;font-size:13px;color:#d9c3a6;background:linear-gradient(180deg,#4a2a1c,#22100a);box-shadow:0 0 0 3px #2a0f07,0 7px 0 3px #120603,inset 0 1px 0 #ffffff40}
-.tog.on{color:#fff3d6;text-shadow:0 0 8px #ffb43a}
-.tog.on svg{color:#ffb43a;filter:drop-shadow(0 0 4px #ff8a1f)}
-.bar .listen:active{transform:translateY(5px);box-shadow:0 0 0 3px #2a0f07,0 2px 0 3px #8d7a55}
-.bar .tog:active{transform:translateY(5px);box-shadow:0 0 0 3px #2a0f07,0 2px 0 3px #120603}
-@media (max-height:700px){.app{gap:6px;padding:9px 10px 10px;top:4px;min-height:calc(100% - 8px)}.vu{width:min(100%,41vh)}.inst button{height:48px}.hint{margin-top:6px;height:34px;line-height:32px;font-size:19px}.bar button{height:52px}.stage{min-height:218px}}
-@media (min-height:780px){.hint{height:48px;line-height:46px;font-size:27px;max-width:none}.inst button{height:54px;font-size:17px}.bar button{height:64px}.listen{font-size:20px}}
+.bar{flex:none;display:flex;align-items:center;gap:12px}
+.bar button{height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,color .2s}
+.bar svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.listen{flex:1;background:#fff;color:#000!important;font-weight:600!important}
+.listen.on{background:#000;color:#fff!important;box-shadow:inset 0 0 0 1px #48484a}
+.tog{width:56px;flex:none;color:#636366!important;box-shadow:inset 0 0 0 1px var(--line)}
+.tog.on{color:#fff!important;box-shadow:inset 0 0 0 1px #48484a}
+.listen:active,.tog:active{opacity:.6}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -116,43 +68,34 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
   <button data-i="git" aria-pressed="false">Gitara</button>
 </div>
 <section class="meter" id="meter">
-  <div class="vu">
-    <div class="bezel"><div class="dial">
-      <svg viewBox="0 0 340 196" aria-hidden="true" fill="none">
-        <path d="M62.1 101.8A150 150 0 0 1 154.3 56.8" stroke="#c96a12" stroke-width="13"/>
-        <path d="M185.7 56.8A150 150 0 0 1 277.9 101.8" stroke="#c4260f" stroke-width="13"/>
-        <path d="M154.3 56.8A150 150 0 0 1 185.7 56.8" stroke="#1f8a2b" stroke-width="25"/>
-        <path d="M50.6 90.7A166 166 0 0 1 289.4 90.7" stroke="#3a1d0c" stroke-width="9" pathLength="200.9" stroke-dasharray=".9 9.1"/>
-        <path d="M50.6 90.7A166 166 0 0 1 289.4 90.7" stroke="#3a1d0c" stroke-width="17" pathLength="202" stroke-dasharray="2 48"/>
-        <path d="M71.8 110.5A137 137 0 0 1 268.2 110.5" stroke="#3a1d0c" stroke-width="1.5"/>
-      </svg>
-      <div class="tint"></div>
-      <div class="needle" id="needle"></div>
-      <div class="glass"></div>
-    </div></div>
-    <i class="lamp l"></i><div class="eye"><div class="note" id="note">♪</div></div><i class="lamp r"></i>
+  <div class="gauge">
+    <svg viewBox="0 0 200 130" aria-hidden="true">
+      <defs><linearGradient id="rainbow" gradientUnits="userSpaceOnUse" x1="13" x2="187" y1="0" y2="0">
+        <stop offset="0" stop-color="#ff375f"/><stop offset=".2" stop-color="#ff9f0a"/><stop offset=".36" stop-color="#ffd60a"/><stop offset=".5" stop-color="#30d158"/><stop offset=".64" stop-color="#ffd60a"/><stop offset=".8" stop-color="#ff9f0a"/><stop offset="1" stop-color="#ff375f"/>
+      </linearGradient></defs>
+      <path d="M13.5 80.5A92 92 0 0 1 186.5 80.5" fill="none" stroke="url(#rainbow)" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M100 3v8" stroke="#636366" stroke-width="1.5" stroke-linecap="round"/>
+      <g class="needle" id="needle"><circle class="dot" cx="100" cy="20" r="6.5" fill="#fff" stroke="#000" stroke-width="2"/></g>
+    </svg>
+    <div class="note" id="note">♪</div>
   </div>
   <div class="hint" id="hint" aria-live="polite">&nbsp;</div>
 </section>
-<div class="stage"><section class="head" id="head"></section></div>
-<p class="err" id="err">Mikrofón tu nie je povolený – laď podľa tónu 👂</p>
+<p class="err" id="err">Mikrofón tu nie je povolený – laď podľa tónu</p>
+<section class="head" id="head"></section>
 <div class="bar">
+  <button class="tog on" id="rep" aria-label="Opakovať tón"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
   <button class="listen" id="listen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="ltxt">Počúvaj</span></button>
-  <button class="tog on" id="rep" aria-label="Opakovať tón"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>Opakuj</button>
 </div>
 </main>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-/* n = názov, o = oktáva, f = Hz, k = farba; lo–hi = rozsah mikrofónu v Hz, fft = dĺžka vzorky (hlboké struny potrebujú dlhšiu)
-   x,y = kolík, px = navinutie, nx = nultý pražec (súradnice kresby 360 × 320), w = priemer tlačidla */
+/* n = názov, o = oktáva, f = Hz; lo–hi = rozsah mikrofónu v Hz, fft = dĺžka vzorky (hlboké struny potrebujú dlhšiu) */
 const INST={
-  uke:{w:96,lo:150,hi:1000,fft:2048,notes:[
-    {n:'G',o:4,x:48,y:204,px:130,nx:144,f:392,k:'var(--g)'},{n:'C',o:4,x:48,y:84,px:146,nx:168,f:261.63,k:'var(--c)'},{n:'E',o:4,x:312,y:84,px:214,nx:192,f:329.63,k:'var(--e)'},{n:'A',o:4,x:312,y:204,px:230,nx:216,f:440,k:'var(--a)'}]},
-  git:{w:84,lo:60,hi:500,fft:4096,notes:[
-    {n:'E',o:2,x:44,y:236,px:126,nx:139,f:82.41,k:'var(--e)'},{n:'A',o:2,x:44,y:140,px:138,nx:155.4,f:110,k:'var(--a)'},{n:'D',o:3,x:44,y:44,px:150,nx:171.8,f:146.83,k:'var(--d)'},
-    {n:'G',o:3,x:316,y:44,px:210,nx:188.2,f:196,k:'var(--g)'},{n:'H',o:3,x:316,y:140,px:222,nx:204.6,f:246.94,k:'var(--h)'},{n:'E',o:4,x:316,y:236,px:234,nx:221,f:329.63,k:'var(--c)'}]}
+  uke:{lo:150,hi:1000,fft:2048,notes:[{n:'G',o:4,f:392},{n:'C',o:4,f:261.63},{n:'E',o:4,f:329.63},{n:'A',o:4,f:440}]},
+  git:{lo:60,hi:500,fft:4096,notes:[{n:'E',o:2,f:82.41},{n:'A',o:2,f:110},{n:'D',o:3,f:146.83},{n:'G',o:3,f:196},{n:'H',o:3,f:246.94},{n:'E',o:4,f:329.63}]}
 };
 let inst=INST.uke;
 let ctx=null,active=null,timer=null,repeat=true;
@@ -178,36 +121,21 @@ function pluck(f){
 }
 
 function stop(){clearInterval(timer);timer=null;if(active)mark(active,'on',false);active=null}
-/* zvýrazni kolík; pri 'on' a 'hear' kmitá aj jeho struna */
-function mark(N,c,v){N.b.classList.toggle(c,v);if(c!=='done')N.wire.classList.toggle('on',v)}
+/* zvýrazni strunu: 'on' hrá tón, 'hear' ju počuje mikrofón, 'done' je naladená */
+function mark(N,c,v){N.b.classList.toggle(c,v)}
 function setInst(id){
   stop();hear(null);inst=INST[id];
   document.querySelectorAll('.inst button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===id));
-  const N0=inst.notes;
-  const band=N0[1].nx-N0[0].nx;/* pás je široký ako rozostup strún, aby na seba nadväzovali */
-  $('head').innerHTML='<svg viewBox="0 0 360 320" aria-hidden="true"><defs><linearGradient id="wood" x1="0" x2="1"><stop stop-color="#2a1107"/><stop offset=".25" stop-color="#7a3a1a"/><stop offset=".5" stop-color="#4a1f0c"/><stop offset=".72" stop-color="#8a431d"/><stop offset="1" stop-color="#2a1107"/></linearGradient></defs>'+
-    N0.map(N=>'<path d="M'+N.x+' '+N.y+'H180" stroke="#4d4841" stroke-width="15"/><path d="M'+N.x+' '+(N.y-2)+'H180" stroke="#e9e6de" stroke-width="7"/>').join('')+
-    '<rect x="122" y="280" width="116" height="42" fill="#1b0c06"/><path d="M122 300H238M122 320H238" stroke="#d8d4ca" stroke-width="3"/>'+
-    '<path d="M108 34C126 4 156 2 180 20C204 2 234 4 252 34C244 96 246 150 258 226Q258 262 238 280H122Q102 262 102 226C114 150 116 96 108 34Z" fill="url(#wood)" stroke="#f3e3bf" stroke-width="5" stroke-linejoin="round"/>'+
-    '<path d="M132 30C150 90 128 170 140 262M164 30C176 100 156 190 170 268M212 28C196 110 224 180 206 264" fill="none" stroke="#1d0a03" stroke-opacity=".3" stroke-width="3"/>'+
-    '<path d="M112 36C126 12 152 10 172 24C146 40 130 80 122 150C121 100 119 70 112 36Z" fill="#fff" opacity=".14"/>'+
-    '<path d="M180 36l9 14-9 14-9-14Z" fill="#f6ead0" stroke="#c9a46a" stroke-width="2"/>'+
-    N0.map(N=>{const w=N.f<120?5:N.f<200?4:3,d='M'+N.px+' '+N.y+'L'+N.nx+' 280V322';return '<g class="wire" fill="none"><path d="'+d+'" transform="translate(3 3)" stroke="#000" stroke-opacity=".45" stroke-width="'+w+'"/><path d="'+d+'" stroke="'+N.k+'" stroke-width="'+(w+.5)+'"/><path d="'+d+'" stroke="#fff" stroke-opacity=".75" stroke-width="1"/></g>'}).join('')+
-    N0.map(N=>'<circle cx="'+N.px+'" cy="'+N.y+'" r="8" fill="#e9e6de" stroke="#3b352d" stroke-width="3"/><circle cx="'+N.px+'" cy="'+N.y+'" r="2.5" fill="#3b352d"/>').join('')+
-    '<rect x="120" y="275" width="120" height="10" rx="3" fill="#fbf0d4" stroke="#1d0a03" stroke-width="2"/></svg>';
-  const wires=$('head').querySelectorAll('.wire');
-  N0.forEach((N,i)=>{
-    const b=N.b=document.createElement('button');N.wire=wires[i];b.className='str';
-    b.style.cssText='--k:'+N.k+';--w:'+inst.w/3.6+'%;left:'+N.x/3.6+'%;top:'+N.y/3.2+'%';
-    b.innerHTML='<span class="cap"><span>'+label(N)+'</span></span>';
+  $('head').replaceChildren(...inst.notes.map(N=>{
+    const b=N.b=document.createElement('button');b.className='str';b.innerHTML=label(N);
     b.addEventListener('click',()=>{
       const same=active===N;stop();
       if(same&&repeat)return;
       pluck(N.f);showTarget(N);
       if(repeat){active=N;mark(N,'on',true);timer=setInterval(()=>pluck(N.f),1800)}
     });
-    $('head').append(b);
-  });
+    return b;
+  }));
   if(an){an.fftSize=inst.fft;buf=new Float32Array(inst.fft)}
   clearNote();
 }
@@ -216,23 +144,11 @@ $('rep').addEventListener('click',()=>{repeat=!repeat;$('rep').classList.toggle(
 
 /* gitara má dve struny E, preto pri nej ukáž aj oktávu */
 function label(N){return N.n+(inst===INST.git?'<small>'+N.o+'</small>':'')}
-function setNote(N){$('note').innerHTML=label(N);$('note').style.color=N.k}
+function setNote(N){$('note').innerHTML=label(N);$('note').style.color='#fff'}
 function hear(N){if(heard===N)return;if(heard)mark(heard,'hear',false);heard=N;held=0;if(N)mark(N,'hear',true)}
 function clearNote(){smooth=0;hear(null);$('meter').classList.remove('good');$('note').textContent='♪';$('note').style.color='';$('hint').innerHTML='&nbsp;';$('hint').className='hint';setNeedle(0)}
 function showTarget(N){if(listening)return;setNote(N);setNeedle(0);$('hint').innerHTML='&nbsp;'}
-function setNeedle(c){$('meter').dataset.cents=c.toFixed(1);
-  const m=Math.abs(c),gap=m<6?0:Math.round(24+Math.min(50,m)*3);if(gap!==eyeGap){eyeGap=gap;$('meter').style.setProperty('--gap',gap+'deg')}
-  aim=Math.max(-50,Math.min(50,c))*.92;/* ±50 centov = ±46° */
-  if(calm.matches){pos=aim;vel=0;turn()}else if(!swing){prev=performance.now();swing=requestAnimationFrame(sway)}
-}
-let aim=0,pos=0,vel=0,swing=0,prev=0,eyeGap=-1;const calm=matchMedia('(prefers-reduced-motion:reduce)');
-function turn(){$('needle').style.transform='rotate('+pos.toFixed(2)+'deg)'}
-function sway(t){
-  let dt=Math.max(0,Math.min(.05,(t-prev)/1000));prev=t;
-  while(dt>0){const h=Math.min(dt,.008);vel+=((aim-pos)*190-vel*19)*h;pos+=vel*h;dt-=h}
-  if(Math.abs(aim-pos)<.05&&Math.abs(vel)<.3){pos=aim;vel=0;swing=0}else swing=requestAnimationFrame(sway);
-  turn();
-}
+function setNeedle(c){const d=Math.max(-50,Math.min(50,c))*1.4;/* ±50 centov = ±70° */$('needle').style.transform='rotate('+d+'deg)'}
 
 /* mikrofón */
 let heard=null,held=0;/* počutá struna a koľko ms po sebe ladí */
@@ -278,7 +194,7 @@ $('listen').addEventListener('click',async()=>{
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     const a=ac();src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=inst.fft;buf=new Float32Array(an.fftSize);src.connect(an);
     listening=true;silent=0;smooth=0;$('listen').classList.add('on');inst.notes.forEach(N=>mark(N,'done',false));$('ltxt').textContent='Stop';loop();
-  }catch(e){sess('playback');$('listen').style.display='none';$('err').style.display='block'}
+  }catch(e){sess('playback');$('listen').style.visibility='hidden';$('err').style.display='block'}
   starting=false;
 });
 {let id='uke';try{if(localStorage.getItem('uke-inst')==='git')id='git'}catch(e){}setInst(id)}
