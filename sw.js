@@ -1,6 +1,6 @@
-const C='ladicka-v5',CORE=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
-const FONT='https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap';
-/* písmo (latin + latin-ext kvôli č, ľ, ť) sa uloží hneď pri inštalácii, aby appka mala Baloo 2 aj pri prvom offline spustení */
+const C='ladicka-v6',CORE=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+const FONT='https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Shrikhand&display=swap';
+/* písmo (latin + latin-ext kvôli č, ľ, ť) sa uloží hneď pri inštalácii, aby appka mala písma aj pri prvom offline spustení */
 const fonts=c=>fetch(FONT).then(r=>r.ok&&r.clone().text().then(t=>{
   const u=new Set([...t.matchAll(/\/\* latin(?:-ext)? \*\/[^}]*?url\((https:[^)]+)\)/g)].map(m=>m[1]));
   return Promise.all([c.put(FONT,r),...[...u].map(x=>c.add(x))]);
